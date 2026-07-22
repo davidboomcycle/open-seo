@@ -21,6 +21,7 @@ import {
   connectNavGroup,
   getProjectNavGroups,
 } from "@/client/navigation/items";
+import { getContentOptimizationStatus } from "@/serverFunctions/contentOptimization";
 import { ProjectSwitcher } from "@/client/features/projects/ProjectSwitcher";
 import {
   SamChatListSkeleton,
@@ -131,10 +132,26 @@ export function Sidebar({
   // the sidebar has its full shape from the first paint instead of growing
   // once projects load. The placeholder rows never render these links.
   const navPlaceholder = projectId === null && projectPending;
-  const navGroups =
+  // The Content Optimization module can be switched off (Settings → Features);
+  // hide its nav item so a disabled module leaves no trace in the sidebar.
+  // Defaults to visible while loading since enabled is the default state.
+  const { data: contentOptimizationStatus } = useQuery({
+    queryKey: ["contentOptimizationModule"],
+    queryFn: () => getContentOptimizationStatus(),
+    enabled: ready && projectId !== null,
+    staleTime: 60_000,
+  });
+  const hideContentOptimization = contentOptimizationStatus?.enabled === false;
+  const navGroups = (
     projectId !== null || navPlaceholder
       ? getProjectNavGroups(projectId ?? "")
-      : [connectNavGroup];
+      : [connectNavGroup]
+  ).map((group) => ({
+    ...group,
+    items: hideContentOptimization
+      ? group.items.filter((item) => !item.to.endsWith("/content-optimization"))
+      : group.items,
+  }));
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
   // SAM is hidden from navigation: the chat route is only reachable by URL,

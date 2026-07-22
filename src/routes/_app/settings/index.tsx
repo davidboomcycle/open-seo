@@ -1,5 +1,6 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { ApiKeySettings } from "@/client/features/settings/ApiKeySettings";
 import { SectionHeader } from "@/client/components/PageHeader";
 import { ThemePreferenceRadio } from "@/client/components/ThemePreferenceMenuItems";
@@ -11,6 +12,10 @@ import {
   isHostedClientAuthMode,
   usesBetterAuthClient,
 } from "@/lib/auth-mode";
+import {
+  getContentOptimizationStatus,
+  setContentOptimizationEnabled,
+} from "@/serverFunctions/contentOptimization";
 import { version } from "../../../../package.json";
 
 export const Route = createFileRoute("/_app/settings/")({
@@ -33,6 +38,8 @@ function PersonalSettings() {
       </section>
 
       {isEveryAppClientAuthMode() ? <EveryAppSettings /> : null}
+
+      <FeaturesSection />
 
       {isHosted ? <McpConnectionsSettings /> : null}
 
@@ -73,6 +80,62 @@ function EveryAppSettings() {
           Open Every App →
         </a>
       ) : null}
+    </section>
+  );
+}
+
+/**
+ * Deployment-wide feature switches. Content Optimization is the optional
+ * On-Page.ai module: turning it off removes its sidebar item everywhere, so
+ * installs that don't want a bring-your-own-key feature keep a clean nav.
+ */
+function FeaturesSection() {
+  const queryClient = useQueryClient();
+  const { data: moduleStatus } = useQuery({
+    queryKey: ["contentOptimizationModule"],
+    queryFn: () => getContentOptimizationStatus(),
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: (enabled: boolean) =>
+      setContentOptimizationEnabled({ data: { enabled } }),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({
+        queryKey: ["contentOptimizationModule"],
+      });
+      toast.success(
+        result.enabled
+          ? "Content Optimization enabled"
+          : "Content Optimization disabled",
+      );
+    },
+    onError: () => {
+      toast.error("We couldn't update the Content Optimization setting.");
+    },
+  });
+
+  return (
+    <section className="space-y-3">
+      <h2 className="text-sm font-medium text-base-content/50">Features</h2>
+      <div className="flex items-start justify-between gap-6">
+        <div>
+          <p className="text-sm">Content Optimization</p>
+          <p className="mt-1 text-sm text-base-content/60">
+            Page scans via your own On-Page.ai account. Turning this off hides
+            the module everywhere.
+          </p>
+        </div>
+        <input
+          type="checkbox"
+          className="toggle toggle-primary"
+          checked={moduleStatus?.enabled ?? true}
+          disabled={moduleStatus === undefined || toggleMutation.isPending}
+          onChange={(event) => {
+            toggleMutation.mutate(event.currentTarget.checked);
+          }}
+          aria-label="Enable the Content Optimization module"
+        />
+      </div>
     </section>
   );
 }
