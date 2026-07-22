@@ -80,6 +80,10 @@ import {
   getSearchConsolePerformanceTool,
   inspectUrlsTool,
 } from "@/server/mcp/tools/search-console-tools";
+import {
+  getContentScanTool,
+  runContentScanTool,
+} from "@/server/mcp/tools/content-optimization-tools";
 import { whoamiTool } from "@/server/mcp/tools/whoami";
 import { explorePromptTool } from "@/server/mcp/tools/explore-prompt";
 import { scrapeTools } from "@/server/features/sam/samScrapeTools";
@@ -399,5 +403,7 @@ export function buildSamMcpTools(
     get_audit_issues: adaptTool(getAuditIssuesTool),
     get_audit_pages: adaptTool(getAuditPagesTool),
     get_audit_lighthouse: adaptTool(getAuditLighthouseTool),
+    run_content_scan: adaptTool(runContentScanTool),
+    get_content_scan: adaptTool(getContentScanTool),
   };
 }

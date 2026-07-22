@@ -21,6 +21,7 @@ services:
       - DATAFORSEO_API_KEY=${DATAFORSEO_API_KEY}
       # Optional: buy DataForSEO calls through treg.to instead of your own key.
       - TREG_API_TOKEN=${TREG_API_TOKEN:-}
+      - ONPAGE_API_KEY=${ONPAGE_API_KEY:-}
       # Optional: AI features (the SAM agent). Without this the setup
       # gate in the app asks for the key, but nothing here would forward it.
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
