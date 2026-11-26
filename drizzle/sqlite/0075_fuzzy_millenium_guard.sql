@@ -1,4 +1,4 @@
-CREATE TABLE `content_scans` (
+CREATE TABLE IF NOT EXISTS `content_scans` (
 	`id` text PRIMARY KEY NOT NULL,
 	`project_id` text NOT NULL,
 	`job_id` text NOT NULL,
@@ -14,9 +14,9 @@ CREATE TABLE `content_scans` (
 	FOREIGN KEY (`project_id`) REFERENCES `projects`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `content_scans_job_unique` ON `content_scans` (`job_id`);--> statement-breakpoint
-CREATE INDEX `content_scans_project_created_idx` ON `content_scans` (`project_id`,`created_at`);--> statement-breakpoint
-CREATE TABLE `onpage_connection` (
+CREATE UNIQUE INDEX IF NOT EXISTS `content_scans_job_unique` ON `content_scans` (`job_id`);--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS `content_scans_project_created_idx` ON `content_scans` (`project_id`,`created_at`);--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS `onpage_connection` (
 	`id` text PRIMARY KEY NOT NULL,
 	`api_key` text,
 	`enabled` integer DEFAULT true NOT NULL,
